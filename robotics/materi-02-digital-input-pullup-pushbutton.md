@@ -3,7 +3,7 @@
 ### Modul 02: Deteksi Input Digital, Mekanisme Resistor Pull-Up, & Interaktivitas Tombol Tekan
 - **Subjek / Jalur Keahlian:** Rekayasa Sistem Tertanam & Robotika (Arduino Uno & Wokwi)
 - **Target Level:** Terpadu Bertingkat (SMK & Mahasiswa)
-- **Fokus Materi:** Deteksi Logika Biner Digital Input, Resistor Pull-Up Internal AVR, Penghilangan Pin Mengambang (*Floating State*), dan Deteksi Tepi (*Edge Detection / State Toggle*)
+- **Fokus Materi:** Deteksi Logika Biner Digital Input, Resistor Pull-Up Internal AVR, Variabel & Tipe Data Sistem Tertanam, Konstanta (`const`), Struktur Percabangan (`if`, `if-else`, `if-else if-else`), Operator Relasional/Logika, dan Deteksi Tepi (*Edge Detection / State Toggle*)
 - **Tema Berkelanjutan Aktif:** Tema 1 (`Otomasi Fasilitas Ruangan`), Tema 2 (`Robotika Navigasi & Keselamatan`), Tema 3 (`Telemetri IoT ESP32`)
 
 ---
@@ -207,6 +207,153 @@ Sebelum menyusun kode program lengkap, pelajari format sintaksis baku, tipe data
 
 ---
 
+#### C. Pengenalan Variabel & Tipe Data Dasar Sistem Tertanam
+
+##### 1. Konsep Variabel pada Mikrokontroler
+Variabel adalah **wadah memori bernama (alamat fisik di RAM)** yang dialokasikan oleh kompiler untuk menyimpan besaran data yang nilainya **dapat dimodifikasi secara dinamis** saat program sedang dieksekusi oleh unit pemroses (CPU).
+
+Pada mikrokontroler berbasis arsitektur Harvard seperti ATmega328P (Arduino Uno), ruang memori data **SRAM (*Static Random Access Memory*)** memiliki kapasitas yang sangat terbatas, yaitu hanya **$2.048\text{ byte}$ ($2\text{ KB}$)**. Kapasitas ini digunakan bersama untuk variabel global, tumpukan fungsi (*stack*), dan alokasi dinamis (*heap*). Kesalahan dalam memilih tipe data variabel yang terlalu besar akan menghabiskan ruang SRAM secara sia-sia dan memicu kegagalan sistem (*stack overflow* atau *memory corruption*).
+
+##### 2. Struktur Sintaksis Deklarasi, Inisialisasi, & Pembaruan
+Deklarasi variabel dalam bahasa C++ mikrokontroler mengikuti format baku:
+
+```cpp
+tipe_data namaVariabel = nilaiAwal;
+```
+
+Tiga tahapan siklus variabel:
+1. **Deklarasi:** Menentukan tipe data dan nama pengenal (*identifier*) agar kompiler memesan blok alamat memori dengan ukuran byte yang sesuai di SRAM.
+2. **Inisialisasi:** Mengisi nilai awal pada variabel saat sistem pertama kali dinyalakan (biasanya bernilai `0`, `false`, atau status awal sensor).
+3. **Pembaruan Nilai (*Assignment*):** Menimpa isi memori variabel dengan nilai baru menggunakan operator penugasan (`=`).  
+   Contoh:
+   ```cpp
+   hitunganKetukan = hitunganKetukan + 1; // Menambah isi variabel dengan 1
+   hitunganKetukan++;                     // Penulisan ringkas (inkremen)
+   ```
+
+##### 3. Tabel Tipe Data Esensial untuk Sistem Tertanam AVR 8-Bit
+
+| Tipe Data C++ | Ukuran Memori | Rentang Nilai Valid | Karakteristik Perangkat Keras AVR | Kapan Wajib Digunakan? | Contoh Deklarasi |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| `bool` | $1\text{ byte}$ ($8\text{ bit}$) | `true` ($1$) atau `false` ($0$) | Menampung logika biner 1-bit (meski dialokasikan 1 byte penuh di arsitektur byte-addressable). | Status sakelar, penanda bendera (*flag*), kondisi ON/OFF aktuator. | `bool statusLampu = false;` |
+| `uint8_t` *(alias: byte)* | $1\text{ byte}$ ($8\text{ bit}$) | $0$ s.d. $255$ | **Tipe data native paling efisien** untuk prosesor AVR 8-bit. Instruksi dieksekusi dalam 1 siklus clock murni. | Pembacaan logika pin (`HIGH`/`LOW`), pencacah kecil ($0-255$), indeks mode operasional. | `uint8_t hitunganTombol = 0;` |
+| `int` *(alias: int16_t)* | $2\text{ byte}$ ($16\text{ bit}$) | $-32.768$ s.d. $+32.767$ | Bilangan bulat bertanda (*signed*). Membutuhkan manipulasi pasangan 2 register AVR (contoh: r24:r25). | Nilai pembacaan pin analog ADC ($0-1023$), selisih kalkulasi bernilai negatif. | `int nilaiADC = 0;` |
+| `unsigned long` *(uint32_t)* | $4\text{ byte}$ ($32\text{ bit}$) | $0$ s.d. $4.294.967.295$ | Bilangan bulat non-negatif 32-bit. Membutuhkan manipulasi 4 register CPU AVR. | Menyimpan stempel waktu dari fungsi pewaktu perangkat keras `millis()` atau `micros()`. | `unsigned long waktuLalu = 0;` |
+
+> [!TIP]
+> **Kaidah Efisiensi Memori Santri Robotika:**  
+> Selalu prioritaskan tipe data `uint8_t` jika variabel dipastikan hanya menampung bilangan bulat positif bernilai di bawah 256. Hindari kebiasaan menggunakan tipe `int` untuk seluruh variabel karena akan menggandakan pemakaian memori SRAM dan memperlambat waktu eksekusi CPU!
+
+---
+
+#### D. Pengenalan Konstanta (`const`) & Alokasi Memori Efisien
+
+##### 1. Definisi & Konsep Kunci Konstanta
+Konstanta adalah variabel yang diberi kata kunci kualifikasi `const` di awal deklarasinya. Kata kunci ini mengunci nilai variabel menjadi **hanya-baca (*read-only*)**. Begitu konstanta dideklarasikan dan diberi nilai awal, nilainya **TIDAK DAPAT DIUBAH** oleh instruksi baris kode mana pun selama program berjalan.
+
+Jika terdapat baris kode yang mencoba memodifikasi nilai sebuah konstanta:
+```cpp
+const uint8_t PIN_TOMBOL = 2;
+PIN_TOMBOL = 5; // KESALAHAN KOMPILASI!
+```
+Kompiler C++ akan langsung menghentikan proses kompilasi (*build error*) dengan pesan:  
+`error: assignment of read-only variable 'PIN_TOMBOL'`.
+
+##### 2. Mengapa Nomor Pin GPIO Wajib Berstatus Konstanta?
+Nomor pin mikrokontroler terhubung secara fisik ke jalur konduktor tembaga di papan sirkuit tercetak (*Printed Circuit Board / PCB*). Terminal tombol di Pin 2 secara fisik tidak akan pernah berpindah ke Pin 5 saat program sedang mengeksekusi instruksi.
+
+Pemberian kualifikasi `const uint8_t` pada nomor pin memberikan dua keuntungan rekayasa:
+1. **Keamanan Eksekusi Kode (*Code Safety*):** Mencegah bug fatal di mana variabel penampung nomor pin tertimpa secara tidak sengaja oleh perhitungan logika di dalam program.
+2. **Optimalisasi Memori Kompiler (*Memory Optimization*):** Kompiler AVR-GCC dapat melakukan teknik optimasi *constant folding* dan penanaman langsung nilai ke dalam instruksi register (*immediate instruction* di memori Flash), sehingga **menghemat memori kerja SRAM sebesar 100%** untuk variabel tersebut.
+
+##### 3. Komparasi Komprehensif: Variabel vs Konstanta
+
+| Parameter Pembeda | Variabel Biasa (`uint8_t`, `int`, dll.) | Konstanta (`const uint8_t`, `const int`, dll.) |
+| :--- | :--- | :--- |
+| **Sifat Nilai** | Dinamis (Dapat diubah dan ditimpa kapan saja). | Statis / Permanen (Terkunci seumur hidup program). |
+| **Penempatan Memori** | Memori SRAM ($2\text{ KB}$ pada Uno). | Memori Flash Program ($32\text{ KB}$) / Instruksi Register. |
+| **Tujuan Rekayasa** | Menyimpan hasil pembacaan sensor, pencacah ketukan, dan status mesin. | Mengunci nomor pin I/O fisik, ambang batas tegangan, dan konstanta waktu acuan. |
+| **Format Penamaan Baku** | Notasi *camelCase* (contoh: `statusTombol`, `jumlahKetukan`). | Notasi *UPPER_SNAKE_CASE* (contoh: `PIN_TOMBOL`, `PIN_LED`, `BATAS_MAX`). |
+
+---
+
+#### E. Struktur Kontrol Percabangan Logika (`if`, `if-else`, `if-else if-else`) & Operator
+
+Secara alamiah, CPU mikrokontroler mengeksekusi instruksi secara lurus dari baris atas ke baris bawah (*sekuensial*). Untuk menciptakan sistem otonom yang dapat **mengambil keputusan** secara adaptif berdasarkan kondisi lingkungan (misal: "Jika tombol ditekan, aktifkan motor; jika tidak ditekan, matikan motor"), program membutuhkan **struktur kontrol percabangan**.
+
+##### 1. Percabangan Tunggal: `if`
+Mengevaluasi satu ekspresi kondisi. Jika kondisi bernilai benar (`true`), blok instruksi di dalam kurung kurawal `{ ... }` akan dieksekusi. Jika bernilai salah (`false`), blok instruksi dilewati sepenuhnya.
+
+- **Bentuk Sintaksis:**
+  ```cpp
+  if (kondisi_logika) {
+    // Instruksi dieksekusi HANYA jika kondisi_logika bernilai true
+  }
+  ```
+
+##### 2. Percabangan Ganda: `if - else`
+Menyediakan dua alternatif tindakan yang saling bertolak belakang (*dikotomi biner*). Jika kondisi bernilai `true`, blok `if` dieksekusi. Jika kondisi bernilai `false`, blok `else` yang dieksekusi.
+
+- **Bentuk Sintaksis:**
+  ```cpp
+  if (statusTombol == LOW) {
+    // Jalur A: Kondisi Benar (Tombol sedang ditekan ke GND)
+    digitalWrite(PIN_LED, HIGH);
+  } else {
+    // Jalur B: Kondisi Salah (Tombol sedang dilepas ke 5V)
+    digitalWrite(PIN_LED, LOW);
+  }
+  ```
+
+##### 3. Percabangan Bertingkat: `if - else if - else`
+Digunakan ketika sistem memiliki **tiga kemungkinan status atau lebih** yang saling eksklusif (misal: sistem penyeleksi 3 mode kerja sistem: Mode Siaga, Mode Peringatan, dan Mode Aktif Penuh).
+
+- **Bentuk Sintaksis:**
+  ```cpp
+  if (modeSistem == 0) {
+    // Kondisi 1: Mode 0 (Siaga / Siap Kerja)
+    digitalWrite(PIN_LED, LOW);
+  } else if (modeSistem == 1) {
+    // Kondisi 2: Mode 1 (Peringatan / Kedip Singkat)
+    digitalWrite(PIN_LED, HIGH);
+    delay(100);
+    digitalWrite(PIN_LED, LOW);
+    delay(100);
+  } else {
+    // Kondisi 3: Mode Lainnya (Aktif Penuh / Nyala Terang)
+    digitalWrite(PIN_LED, HIGH);
+  }
+  ```
+
+##### 4. Operator Relasional (Pembanding)
+Operator pembanding digunakan di dalam tanda kurung `if (...)` untuk menguji hubungan nilai antara dua operan. Hasil evaluasi operator relasional selalu bernilai biner: `true` ($1$) atau `false` ($0$).
+
+| Operator | Makna Operasi | Contoh Ekspresi Logika | Hasil Evaluasi Kondisi |
+| :---: | :--- | :--- | :--- |
+| `==` | Sama dengan persis | `statusTombol == LOW` | `true` jika variabel bernilai `0` (`LOW`) |
+| `!=` | Tidak sama dengan | `modeSistem != 0` | `true` jika nilai variabel bukan angka `0` |
+| `<` | Kurang dari | `suhuMesin < 40` | `true` jika nilai `suhuMesin` bernilai di bawah $40$ |
+| `>` | Lebih dari | `jarakBumper > 50` | `true` jika nilai `jarakBumper` di atas $50$ |
+| `<=` | Kurang dari atau sama dengan | `hitunganTombol <= 5` | `true` jika nilai hitungan maksimal bernilai $5$ |
+| `>=` | Lebih dari atau sama dengan | `teganganBaterai >= 11` | `true` jika nilai tegangan minimal bernilai $11$ |
+
+> [!CAUTION]
+> **Jebakan Logika Pemula: Perbedaan Kritis Antara Operator `=` dan `==`!**  
+> - Operator `=` adalah **Operator Penugasan (*Assignment Operator*)**: Digunakan untuk memasukkan nilai ke dalam wadah variabel (contoh: `status = LOW;` berarti isi variabel `status` dengan nilai `0`).  
+> - Operator `==` adalah **Operator Pembanding (*Equality Comparison Operator*)**: Digunakan untuk menguji apakah nilai kedua sisi bernilai sama (contoh: `if (status == LOW)` berarti uji apakah isi variabel `status` saat ini sama dengan `0`).  
+> Menuliskan ekspresi `if (status = LOW)` adalah kesalahan logika fatal! Pada C++, ekspresi tersebut akan mengisi variabel `status` dengan angka `0`, lalu mengevaluasi nilai `0` sebagai `false`, sehingga instruksi di dalam `if` tidak akan pernah dieksekusi!
+
+##### 5. Operator Logika (Kombinasi Kondisi Majemuk)
+Digunakan untuk mengombinasikan dua kondisi logika biner atau lebih dalam satu evaluasi keputusan:
+
+| Operator | Simbol C++ | Aturan Operasi Evaluasi | Contoh Kasus Nyata dalam Robotika / Embedded |
+| :---: | :---: | :--- | :--- |
+| **AND** | `&&` | Menghasilkan `true` **hanya jika kedua sisi kondisi sama-sama bernilai benar**. | `if (bumperKiri == LOW && bumperKanan == LOW)`<br>*(Eksekusi rem darurat jika kedua bumper menabrak dinding secara bersamaan)* |
+| **OR** | `\|\|` | Menghasilkan `true` **jika salah satu atau kedua sisi bernilai benar**. | `if (tombolDarurat == LOW \|\| suhuSensor > 90)`<br>*(Padamkan mesin jika tombol darurat ditekan ATAU suhu mesin melampaui batas aman)* |
+| **NOT** | `!` | **Membalikkan nilai logika** biner (`true` menjadi `false`, `false` menjadi `true`). | `digitalWrite(PIN_LED, !statusTombol);`<br>*(Menginversikan logika input tombol Active-LOW secara instan)* |
+
+---
+
 ### 3. Prasyarat Wokwi, Skema Pinout, & Checkpoint 3 Tema `[INTI: SMK & Mahasiswa]`
 
 #### A. Kebutuhan Lingkungan Simulator & Komponen
@@ -284,9 +431,246 @@ Sebelum menyusun kode program lengkap, pelajari format sintaksis baku, tipe data
 
 ---
 
-### 4. Implementasi Kode Bersih Bertingkat — Tema 1 *(Minimal 4 Contoh)*
+### 4. Implementasi Kode Bersih Bertingkat — Tema 1 *(Praktikum Santri & Kasus Industri)*
 
-Seluruh contoh kode pada bagian ini berfokus pada **Tema 1 (Otomasi Fasilitas Ruangan)** dengan penambahan satu konsep baru di setiap tingkatannya, mematuhi standar *Embedded Clean Code* (alokasi memori efisien `const uint8_t`, evaluasi logika eksplisit, dan bebas *CPU blocking*).
+Bagian ini menyajikan kode implementasi lengkap berstandar *Embedded Clean Code* (alokasi memori hemat `const uint8_t`, evaluasi logika eksplisit, dan bebas *CPU blocking*). Bagian ini terbagi menjadi dua tahapan:
+1. **Bagian 4.A**: Tiga eksperimen praktikum langsung (*hands-on lab*) untuk santri mempraktikkan variabel, konstanta, dan percabangan secara bertahap pada simulator Wokwi (Pin 2 Tombol, Pin 13 LED).
+2. **Bagian 4.B**: Empat implementasi arsitektur sistem tertanam lanjutan (mulai dari sakelar sesaat, inversi logika, sakelar toggle dengan deteksi tepi, hingga debouncing non-blocking standar industri).
+
+---
+
+#### A. Praktikum Terpandu Santri: Eksperimen Langsung Variabel, Konstanta, & Percabangan `[PRAKTIK DASAR SANTRI]`
+
+Tiga eksperimen berikut dirancang agar santri dapat langsung menyalin kode ke simulator Wokwi (`https://wokwi.com/projects/new/arduino-uno`), mengamati perilakunya secara nyata, dan memahami alur kerja variabel dan logika percabangan.
+
+---
+
+##### Praktik Santri 1 — Eksperimen Variabel Counter: Penghitung Ketukan Tombol via Serial Monitor
+*Tujuan: Memahami penggunaan konstanta pin, variabel dinamis pencacah (`uint8_t hitunganKetukan`), variabel penampung status tombol sebelumnya, dan pelaporan data berkala ke Serial Monitor.*
+
+- **Skenario Sistem:**  
+  Setiap kali tombol di Pin 2 ditekan ke Ground, variabel `hitunganKetukan` bertambah satu ($+1$). Nilai terkini variabel dikirim dan ditampilkan secara instan ke Serial Monitor Wokwi. Indikator LED di Pin 13 berkedip singkat ($50\text{ ms}$) sebagai umpan balik visual bahwa ketukan berhasil dicatat.
+
+- **Kode Implementasi Lengkap:**
+  ```cpp
+  // praktikum_santri_01_penghitung_ketukan.ino
+  // ===================================================================================
+  // PROGRAM      : PRAKTIK SANTRI 1 - PENGHITUNG KETUKAN TOMBOL & SERIAL MONITOR
+  // PLATFORM     : ARDUINO UNO R3 (WOKWI SIMULATOR)
+  // KONSEP       : KONSTANTA (const uint8_t), VARIABEL DINAMIS (uint8_t), SERIAL UART
+  // ===================================================================================
+
+  // 1. DEKLARASI KONSTANTA PIN (Terkunci di memori Flash, hemat SRAM)
+  const uint8_t PIN_TOMBOL = 2;   // Tombol Active-LOW (terhubung ke GND)
+  const uint8_t PIN_LED    = 13;  // LED indikator umpan balik
+
+  // 2. DEKLARASI VARIABEL DINAMIS (Disimpan di memori SRAM)
+  uint8_t hitunganKetukan = 0;          // Menyimpan total penekanan tombol (0 - 255)
+  uint8_t statusTombolSebelumnya = HIGH; // Status awal tombol saat idle (Active-LOW: HIGH)
+
+  void setup() {
+    // Inisialisasi port komunikasi serial UART dengan kecepatan 9600 baud
+    Serial.begin(9600);
+
+    // Konfigurasi perangkat keras I/O
+    pinMode(PIN_TOMBOL, INPUT_PULLUP);
+    pinMode(PIN_LED, OUTPUT);
+    digitalWrite(PIN_LED, LOW);
+
+    // Cetak pesan awal ke layar Serial Monitor
+    Serial.println("=========================================");
+    Serial.println("SISTEM PENGHITUNG KETUKAN TOMBOL SIAGA");
+    Serial.println("Tekan tombol di Pin 2 untuk menghitung...");
+    Serial.println("=========================================");
+  }
+
+  void loop() {
+    // Baca status tegangan tombol fisik saat ini
+    const uint8_t statusTombolSekarang = digitalRead(PIN_TOMBOL);
+
+    // Evaluasi Percabangan: Uji apakah terjadi momen baru penekanan (Tepi Jatuh / Falling Edge)
+    // Syarat: Siklus sebelumnya HIGH (lepas) DAN siklus sekarang LOW (tekan)
+    if (statusTombolSebelumnya == HIGH && statusTombolSekarang == LOW) {
+      // 1. Tambah nilai variabel penghitung sebesar 1
+      hitunganKetukan = hitunganKetukan + 1;
+
+      // 2. Berikan kedipan umpan balik visual pada LED (50 ms)
+      digitalWrite(PIN_LED, HIGH);
+      delay(50);
+      digitalWrite(PIN_LED, LOW);
+
+      // 3. Cetak nilai variabel dinamis ke Serial Monitor
+      Serial.print("Tombol Ditekan! Total Ketukan Saat Ini = ");
+      Serial.println(hitunganKetukan);
+
+      // Jeda filter mekanik kontak sakelar
+      delay(50);
+    }
+
+    // Perbarui variabel penampung status siklus sebelumnya
+    statusTombolSebelumnya = statusTombolSekarang;
+  }
+  ```
+
+- **Panduan Eksperimen Santri di Wokwi:**
+  1. Salin kode di atas ke tab `sketch.ino` di Wokwi.
+  2. Buka tab **Serial Monitor** di panel bawah simulasi Wokwi.
+  3. Klik tombol hijau **Start Simulation**.
+  4. Klik komponen tombol tekan (Pushbutton) berkali-kali.
+  5. Perhatikan: Setiap kali tombol ditekan, LED Pin 13 berkedip sekali dan angka pada Serial Monitor bertambah secara teratur ($1, 2, 3, \dots$).
+
+- **Ulasan Teknis:**  
+  Variabel `hitunganKetukan` dialokasikan dengan tipe `uint8_t` (kapasitas $0-255$), yang hanya mengonsumsi 1 byte SRAM. Jika santri membutuhkan batas hitungan lebih besar (misal puluhan ribu pengunjung fasilitas), tipe data variabel cukup diubah menjadi `unsigned int` ($0-65.535$) dengan konsumsi 2 byte SRAM.
+
+---
+
+##### Praktik Santri 2 — Eksperimen Percabangan Ganda `if - else`: Kendali Sakelar Indikator Fasilitas
+*Tujuan: Memahami secara mendalam struktur eksekusi percabangan dua arah `if (kondisi) ... else ...`, penggunaan operator relasional `==`, dan evaluasi logika Active-LOW.*
+
+- **Skenario Sistem:**  
+  Jika tombol di Pin 2 ditekan (`statusTombol == LOW`), jalur `if` dieksekusi: LED Pin 13 menyala terang. Jika tombol dilepas (`else`), jalur alternatif dieksekusi: LED dipadamkan.
+
+- **Kode Implementasi Lengkap:**
+  ```cpp
+  // praktikum_santri_02_percabangan_if_else.ino
+  // ===================================================================================
+  // PROGRAM      : PRAKTIK SANTRI 2 - KENDALI SAKELAR DENGAN PERCABANGAN IF-ELSE
+  // PLATFORM     : ARDUINO UNO R3 (WOKWI SIMULATOR)
+  // KONSEP       : PERCABANGAN GANDA (if-else), OPERATOR RELASIONAL (==), ACTIVE-LOW
+  // ===================================================================================
+
+  const uint8_t PIN_TOMBOL = 2;   // Tombol sakelar fasilitas (Active-LOW)
+  const uint8_t PIN_LED    = 13;  // LED beban penerangan fasilitas
+
+  void setup() {
+    Serial.begin(9600);
+    pinMode(PIN_TOMBOL, INPUT_PULLUP);
+    pinMode(PIN_LED, OUTPUT);
+    digitalWrite(PIN_LED, LOW);
+
+    Serial.println("Sistem Kendali Sakelar Fasilitas Siap.");
+  }
+
+  void loop() {
+    // Membaca kondisi pin masukan
+    const uint8_t statusTombol = digitalRead(PIN_TOMBOL);
+
+    // STRUKTUR PERCABANGAN GANDA (Dua Jalur Alternatif):
+    if (statusTombol == LOW) {
+      // JALUR 1 (Kondisi TRUE: Tombol terhubung ke Ground 0V)
+      digitalWrite(PIN_LED, HIGH); // Nyalakan LED fasilitas
+    } else {
+      // JALUR 2 (Kondisi FALSE: Tombol terangkat ke tegangan 5V)
+      digitalWrite(PIN_LED, LOW);  // Padamkan LED fasilitas
+    }
+  }
+  ```
+
+- **Ulasan Teknis:**  
+  Dalam fungsi `loop()`, mikrokontroler mengevaluasi kondisi `statusTombol == LOW` puluhan ribu kali per detik. Selama tombol ditahan jari, kondisi selalu `true`, mengeksekusi baris `digitalWrite(PIN_LED, HIGH)`. Begitu tombol dilepas, kondisi menjadi `false`, sehingga CPU langsung beralih mengeksekusi blok `else` untuk memadamkan lampu.
+
+---
+
+##### Praktik Santri 3 — Eksperimen Percabangan Bertingkat `if - else if - else`: Pemilih 3 Mode Lampu
+*Tujuan: Mempraktikkan pengubahan nilai variabel selektor mode kerja (`modeOperasi`) secara berulang ($0 \to 1 \to 2 \to 0$) serta penerapan percabangan bertingkat `if - else if - else` untuk mengatur perilaku dinamis sistem.*
+
+- **Skenario Sistem:**  
+  Tombol di Pin 2 difungsikan sebagai tombol pemilih mode (*Mode Selector Button*). Setiap kali tombol ditekan, nilai variabel `modeOperasi` berpindah ke mode berikutnya:
+  - **Mode 0 (Siaga / Normal):** Indikator LED padam total.
+  - **Mode 1 (Peringatan / Strobo):** Indikator LED berkedip cepat ($100\text{ ms}$ ON, $100\text{ ms}$ OFF).
+  - **Mode 2 (Darurat / Aktif Penuh):** Indikator LED menyala konstan tanpa berkedip.
+  - Jika tombol ditekan kembali saat di Mode 2, sistem kembali memutar ke Mode 0.
+
+- **Kode Implementasi Lengkap:**
+  ```cpp
+  // praktikum_santri_03_percabangan_bertingkat_mode.ino
+  // ===================================================================================
+  // PROGRAM      : PRAKTIK SANTRI 3 - SISTEM SELEKTOR 3 MODE OPERASIONAL
+  // PLATFORM     : ARDUINO UNO R3 (WOKWI SIMULATOR)
+  // KONSEP       : VARIABEL MODE, PERCABANGAN BERTINGKAT (if - else if - else)
+  // ===================================================================================
+
+  // 1. Konstanta Pin I/O
+  const uint8_t PIN_TOMBOL = 2;
+  const uint8_t PIN_LED    = 13;
+
+  // 2. Variabel Penampung Status Sistem (SRAM)
+  uint8_t modeOperasi           = 0;    // Nilai valid: 0 (Padam), 1 (Berkedip), 2 (Menyala)
+  uint8_t statusTombolSebelumnya = HIGH; // Status awal tombol
+
+  void setup() {
+    Serial.begin(9600);
+    pinMode(PIN_TOMBOL, INPUT_PULLUP);
+    pinMode(PIN_LED, OUTPUT);
+    digitalWrite(PIN_LED, LOW);
+
+    Serial.println("=========================================");
+    Serial.println("SISTEM SELEKTOR MODE OPERASIONAL SIAP");
+    Serial.println("Mode Awal: 0 (Siaga / LED Padam)");
+    Serial.println("=========================================");
+  }
+
+  void loop() {
+    // ---------------------------------------------------------------------------------
+    // BAGIAN 1: DETEKSI PENEKANAN TOMBOL & PERGANTIAN VARIABEL MODE
+    // ---------------------------------------------------------------------------------
+    const uint8_t statusTombolSekarang = digitalRead(PIN_TOMBOL);
+
+    // Deteksi Tepi Jatuh (Saat tombol baru saja ditekan)
+    if (statusTombolSebelumnya == HIGH && statusTombolSekarang == LOW) {
+      // Majukan mode ke tahap berikutnya
+      modeOperasi = modeOperasi + 1;
+
+      // Jika mode melampaui 2, reset kembali ke mode 0
+      if (modeOperasi > 2) {
+        modeOperasi = 0;
+      }
+
+      // Cetak informasi mode saat ini ke Serial Monitor
+      Serial.print("Tombol Ditekan -> Beralih ke MODE: ");
+      Serial.println(modeOperasi);
+
+      // Jeda penstabil kontak tombol
+      delay(150);
+    }
+    statusTombolSebelumnya = statusTombolSekarang;
+
+    // ---------------------------------------------------------------------------------
+    // BAGIAN 2: PERCABANGAN BERTINGKAT MENGEKSEKUSI PERILAKU SESUAI VARIABEL MODE
+    // ---------------------------------------------------------------------------------
+    if (modeOperasi == 0) {
+      // MODE 0: Indikator Padam (Sistem Siaga)
+      digitalWrite(PIN_LED, LOW);
+
+    } else if (modeOperasi == 1) {
+      // MODE 1: Indikator Berkedip Cepat (Peringatan / Strobo)
+      digitalWrite(PIN_LED, HIGH);
+      delay(100);
+      digitalWrite(PIN_LED, LOW);
+      delay(100);
+
+    } else if (modeOperasi == 2) {
+      // MODE 2: Indikator Menyala Penuh (Kondisi Aktif / Darurat)
+      digitalWrite(PIN_LED, HIGH);
+
+    } else {
+      // PENGAMAN SISTEM (Fail-Safe Default): Jika terjadi nilai liar di memori
+      modeOperasi = 0;
+      digitalWrite(PIN_LED, LOW);
+    }
+  }
+  ```
+
+- **Panduan Pengujian Santri di Wokwi:**
+  1. Unggah kode ke Wokwi dan buka Serial Monitor.
+  2. Saat simulasi dimulai, sistem berada di **Mode 0**: LED mati.
+  3. Tekan tombol ke-1: Serial Monitor mencetak `Beralih ke MODE: 1`. LED mulai berkedip-kedip cepat (strobo).
+  4. Tekan tombol ke-2: Serial Monitor mencetak `Beralih ke MODE: 2`. LED menyala terang tanpa kedip.
+  5. Tekan tombol ke-3: Serial Monitor mencetak `Beralih ke MODE: 0`. LED padam kembali ke kondisi awal siaga.
+
+---
+
+#### B. Implementasi Arsitektur Lanjutan Sistem Tertanam & Industri `[INTI & PENDALAMAN]`
 
 ---
 
@@ -569,14 +953,17 @@ Arus $13.6\text{ mA}$ menjamin LED menyala terang optimal dan menjaga integritas
 
 ---
 
-#### B. Ringkasan Ekspektasi Output Contoh 1–4
+#### B. Ringkasan Ekspektasi Output Praktikum Santri & Contoh Lanjutan
 
-| Contoh | Jalur | Fokus Fitur yang Diuji | Indikator Berhasil / Perilaku di Wokwi |
+| Kode Program | Jalur Praktik | Fokus Fitur yang Diuji | Indikator Berhasil / Perilaku di Wokwi |
 | :--- | :---: | :--- | :--- |
-| **Contoh 1** | Inti | `digitalRead()` + Percabangan `if-else` | LED merah menyala hanya saat tombol ditekan; padam saat dilepas. |
-| **Contoh 2** | Inti | Pemetaan langsung ke `digitalWrite()` | Inversi otomatis: LED normalnya menyala, padam saat tombol ditekan. |
-| **Contoh 3** | Inti | Deteksi tepi jatuh (*Edge Detection*) | Sakelar toggle: Tekan 1x LED menyala stabil, tekan 1x lagi LED padam. |
-| **Contoh 4** | Pendalaman | Debouncing non-blocking `millis()` | Sakelar toggle bebas lonjakan getaran mekanis tanpa membekukan CPU. |
+| **Praktik Santri 1** | Dasar Santri | Variabel Counter + Serial UART | Angka ketukan bertambah di Serial Monitor ($1, 2, 3...$) & LED berkedip $50\text{ ms}$. |
+| **Praktik Santri 2** | Dasar Santri | Percabangan Ganda `if - else` | LED merah menyala saat tombol ditekan; padam seketika saat tombol dilepas. |
+| **Praktik Santri 3** | Dasar Santri | Percabangan Bertingkat `if - else if - else` | Rotasi 3 mode kerja: Mode 0 (Padam), Mode 1 (Strobo Kedip Cepat), Mode 2 (Menyala Terang). |
+| **Contoh 1** | Inti | Sakelar Sesaat (`digitalRead` + `if-else`) | Logika Active-LOW murni: LED menyala saat Pin 2 ditarik ke $0\text{V}$. |
+| **Contoh 2** | Inti | Pemetaan langsung ke `digitalWrite()` | Inversi otomatis tanpa blok percabangan: LED normalnya menyala, padam saat tombol ditekan. |
+| **Contoh 3** | Inti | Deteksi tepi jatuh (*Edge Detection*) | Sakelar toggle penahan status: Tekan 1x LED menyala stabil, tekan 1x lagi LED padam. |
+| **Contoh 4** | Pendalaman | Debouncing non-blocking `millis()` | Sakelar toggle bebas lonjakan getaran mekanis tanpa membekukan siklus eksekusi CPU. |
 
 ---
 
@@ -698,12 +1085,18 @@ Gunakan panduan berikut untuk memverifikasi kebenaran hasil simulasi praktikum A
 
 ### 8. Ringkasan Fungsi & Refleksi Pemahaman `[INTI: SMK & Mahasiswa]`
 
-#### A. Tabel Ringkasan Fungsi C++ Sistem Masukan Digital
+#### A. Tabel Ringkasan Fungsi C++ Sistem Masukan Digital & Dasar Pemrograman Embedded
 
 | Fungsi C++ / Sintaksis | Kegunaan Utama | Parameter Kritis | Tipe Data & Nilai Kembalian | Karakteristik Elektris / Memori |
 | :--- | :--- | :--- | :--- | :--- |
 | `pinMode(pin, INPUT_PULLUP)` | Mengonfigurasi pin sebagai input sekaligus mengaktifkan resistor pull-up internal silikon. | `pin`: Nomor GPIO ($0-255$).<br>`mode`: `INPUT_PULLUP`. | Parameter: `uint8_t`<br>Kembalian: `void` | Menghubungkan resistor $20\text{ k}\Omega - 50\text{ k}\Omega$ ke rel $+5\text{V}$, meniadakan fenomena *floating pin*. |
 | `digitalRead(pin)` | Memindai tingkat tegangan logika pada terminal pin melalui register PINx. | `pin`: Nomor GPIO yang dipindai. | Parameter: `uint8_t`<br>Kembalian: `int` (`HIGH`/`LOW`) | Ambang batas CMOS: $\text{HIGH} \ge 3.0\text{V}$, $\text{LOW} \le 1.5\text{V}$. Eksekusi instan 1 siklus clock register. |
+| `const uint8_t NAMA = nilai;` | Mengunci nilai penanda (nomor pin, konstanta batas) agar tidak dapat dimodifikasi. | Tipe data 8-bit tak bertanda + penamaan *UPPER_SNAKE_CASE*. | Tipe: `const uint8_t` | Terkunci di memori Flash ($32\text{ KB}$), menghemat pemakaian $2\text{ KB}$ SRAM mikrokontroler sebesar 100%. |
+| `uint8_t variabel = nilai;` | Wadah data dinamis yang nilainya dapat diubah berulang kali selama runtime. | Rentang nilai $0$ s.d. $255$. | Tipe: `uint8_t` ($1\text{ byte}$) | Tipe data native 8-bit paling efisien untuk CPU AVR; operasi hanya memakan 1 siklus clock. |
+| `if (kondisi) { ... } else { ... }` | Mengarahkan alur eksekusi CPU ke dua jalur alternatif berdasarkan evaluasi logika biner. | Kondisi pengujian biner (`true`/`false`). | Evaluasi ekspresi logika: `bool` | Memungkinkan mikrokontroler mengambil keputusan otonom secara seketika (*runtime conditional*). |
+| `if ... else if ... else` | Struktur seleksi kondisi bertingkat untuk sistem dengan tiga atau lebih mode kerja. | Urutan prioritas evaluasi dari atas ke bawah. | Evaluasi ekspresi logika: `bool` | Ideal untuk perancangan mesin status (*state machine*) seperti pemilih mode fasilitas dan navigasi robot. |
+| Operator Pembanding (`==`, `!=`, `<`, `>`) | Menguji relasi kesetaraan atau perbandingan nilai antara dua operan numerik. | Operan kiri dan kanan yang dikomparasikan. | Kembalian: `bool` (`true` atau `false`) | Evaluasi instan. Peringatan: jangan keliru menggunakan tanda `=` (penugasan) di dalam `if`. |
+| Operator Logika (`&&`, `\|\|`, `!`) | Mengombinasikan beberapa syarat logika atau membalikkan status biner (inversi). | Dua ekspresi boolean untuk `&&`/`\|\|`, atau satu ekspresi untuk `!`. | Kembalian: `bool` (`true` atau `false`) | Fondasi pengambilan keputusan kritis multikondisi (misal: tabrakan bumper ganda, tombol darurat). |
 | `statusSebelumnya == HIGH && statusSekarang == LOW` | Pola deteksi transisi tepi jatuh (*falling edge*). | Nilai pembacaan siklus sebelumnya vs siklus saat ini. | Evaluasi ekspresi logika: `bool` (`true`/`false`) | Kunci sakelar toggle; hanya merespons momen penekanan awal, mengabaikan durasi tombol saat ditahan. |
 | `millis()` | Mengambil stempel waktu pewaktu perangkat keras internal sejak sistem menyala. | Tidak membutuhkan parameter (*void*). | Kembalian: `unsigned long` ($0 - 4.294.967.295$) | Pewaktu non-blocking standar industri untuk filter debouncing tanpa menghentikan eksekusi CPU. |
 
@@ -713,3 +1106,6 @@ Gunakan panduan berikut untuk memverifikasi kebenaran hasil simulasi praktikum A
 
 1. *Mengapa pada perancangan perangkat keras elektronika industri dan robotika, topologi tombol masukan berbasis resistor pull-up internal (Active-LOW) jauh lebih banyak diadopsi dibandingkan topologi resistor pull-down eksternal (Active-HIGH)? Tinjau dari aspek keandalan komponen mekanis, efisiensi jalur PCB, dan konsumsi arus listrik!*
 2. *Perhatikan transfer logika sistem: Bagaimana pola deteksi penekanan tombol di Tema 1 (Otomasi Fasilitas) memiliki struktur algoritma yang identik dengan sensor sentuh tabrakan bumper di Tema 2 (Robotika Sasis) dan sakelar pemicu transmisi telemetri di Tema 3 (IoT)? Bagian kode mana yang tetap sama, dan bagian mana yang beradaptasi sesuai aktuatornya?*
+3. *Jelaskan perbedaan mendasar antara memori SRAM dan Flash pada ATmega328P! Mengapa mendeklarasikan nomor pin sebagai `const uint8_t` dapat menghemat kapasitas memori SRAM yang hanya sebesar 2 KB?*
+4. *Seorang santri menuliskan instruksi percabangan `if (statusTombol = LOW)` untuk memeriksa apakah tombol ditekan. Jelaskan mengapa kode tersebut menghasilkan galat logika (*bug*) serius di mana blok `if` tidak pernah dieksekusi, dan bagaimana cara memperbaikinya!*
+5. *Kapan seorang pemrogram sistem tertanam harus menggunakan struktur percabangan bertingkat `if - else if - else` dibandingkan struktur percabangan ganda `if - else`? Berikan contoh skenario nyata pada subsistem robotika otonom!*
