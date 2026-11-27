@@ -265,6 +265,17 @@ function initDatabaseTables(PDO $pdo): void {
             'file_sql_path' => 'xii/praktikum-2/DATABASE/skema_awal_praktikum_2_xii.sql',
             'tipe_pengumpulan' => 'file_sql',
             'is_active' => 0
+        ],
+        [
+            'id' => 13,
+            'judul' => 'Remedial - Web Laravel: Daftar Vitamin Apotek (Tampil, Tambah & Hapus)',
+            'tingkat' => 'XII',
+            'kategori' => 'Web (Laravel)',
+            'sesi' => 'Remedial',
+            'file_soal_path' => 'xii/remedial/WEB_LARAVEL/SOAL_REMEDIAL_LARAVEL_XII.md',
+            'file_sql_path' => 'xii/remedial/WEB_LARAVEL/database_vitamin.sql',
+            'tipe_pengumpulan' => 'github_link',
+            'is_active' => 0
         ]
     ];
 
