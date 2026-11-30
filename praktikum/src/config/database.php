@@ -108,6 +108,15 @@ function initDatabaseTables(PDO $pdo): void {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
 
+    // 4. Tabel Metadata Aplikasi (app_meta) untuk melacak auto-sync katalog soal
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `app_meta` (
+            `meta_key` VARCHAR(100) PRIMARY KEY,
+            `meta_value` TEXT NOT NULL,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
     // Seeding Admin Default jika belum ada
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM `users` WHERE `role` = 'admin'");
     $stmt->execute();
@@ -129,180 +138,181 @@ function initDatabaseTables(PDO $pdo): void {
         $insertAdmin->closeCursor();
     }
 
-    // Daftar Paket Soal Lengkap: Kelas XI & Kelas XII
-    $soalList = [
-        // === KELAS XI ===
-        [
-            'id' => 1,
-            'judul' => 'Praktikum 1 - Web PHP: Autentikasi Member & Proteksi Dashboard',
-            'tingkat' => 'XI',
-            'kategori' => 'Web (PHP)',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xi/praktikum-1/WEB_PHP/SOAL_PRAKTIKUM_1_WEB.md',
-            'file_sql_path' => 'xi/praktikum-1/WEB_PHP/database_pelanggan.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 1
-        ],
-        [
-            'id' => 2,
-            'judul' => 'Praktikum 1 - Desktop C# WinForms: Registrasi & Login Petugas Loket',
-            'tingkat' => 'XI',
-            'kategori' => 'Desktop (C#)',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xi/praktikum-1/DESKTOP_CSHARP/SOAL_PRAKTIKUM_1_DESKTOP.md',
-            'file_sql_path' => 'xi/praktikum-1/DESKTOP_CSHARP/database_petugas.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 1
-        ],
-        [
-            'id' => 3,
-            'judul' => 'Praktikum 1 - Basis Data SQL: DDL, Foreign Key & Insert Rental Mobil',
-            'tingkat' => 'XI',
-            'kategori' => 'Basis Data',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xi/praktikum-1/DATABASE/SOAL_PRAKTIKUM_1_DATABASE.md',
-            'file_sql_path' => null,
-            'tipe_pengumpulan' => 'file_sql',
-            'is_active' => 1
-        ],
-        [
-            'id' => 4,
-            'judul' => 'Praktikum 2 - Web PHP: Pengelolaan Menu Kafe (CRUD 1 Tabel)',
-            'tingkat' => 'XI',
-            'kategori' => 'Web (PHP)',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xi/praktikum-2/WEB_PHP/SOAL_PRAKTIKUM_2_WEB.md',
-            'file_sql_path' => 'xi/praktikum-2/WEB_PHP/database_menu.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 0
-        ],
-        [
-            'id' => 5,
-            'judul' => 'Praktikum 2 - Desktop C# WinForms: Pengelolaan Stok Gudang (CRUD 1 Tabel)',
-            'tingkat' => 'XI',
-            'kategori' => 'Desktop (C#)',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xi/praktikum-2/DESKTOP_CSHARP/SOAL_PRAKTIKUM_2_DESKTOP.md',
-            'file_sql_path' => 'xi/praktikum-2/DESKTOP_CSHARP/database_bahan_baku.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 0
-        ],
-        [
-            'id' => 6,
-            'judul' => 'Praktikum 2 - Basis Data SQL: DML Bersyarat, WHERE Lanjutan & Agregasi',
-            'tingkat' => 'XI',
-            'kategori' => 'Basis Data',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xi/praktikum-2/DATABASE/SOAL_PRAKTIKUM_2_DATABASE.md',
-            'file_sql_path' => 'xi/praktikum-2/DATABASE/skema_awal_praktikum_2.sql',
-            'tipe_pengumpulan' => 'file_sql',
-            'is_active' => 0
-        ],
-
-        // === KELAS XII ===
-        [
-            'id' => 7,
-            'judul' => 'Praktikum 1 - Web Laravel: Autentikasi Pasien & Proteksi Route',
-            'tingkat' => 'XII',
-            'kategori' => 'Web (Laravel)',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xii/praktikum-1/WEB_LARAVEL/SOAL_PRAKTIKUM_1_LARAVEL_XII.md',
-            'file_sql_path' => 'xii/praktikum-1/WEB_LARAVEL/database_pasien.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 1
-        ],
-        [
-            'id' => 8,
-            'judul' => 'Praktikum 1 - Desktop C# WinForms: Registrasi & Login Petugas Apotek',
-            'tingkat' => 'XII',
-            'kategori' => 'Desktop (C#)',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xii/praktikum-1/DESKTOP_CSHARP/SOAL_PRAKTIKUM_1_DESKTOP_XII.md',
-            'file_sql_path' => 'xii/praktikum-1/DESKTOP_CSHARP/database_apoteker.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 1
-        ],
-        [
-            'id' => 9,
-            'judul' => 'Praktikum 1 - Basis Data SQL: DDL, Foreign Key & Insert Nusantara Cargo',
-            'tingkat' => 'XII',
-            'kategori' => 'Basis Data',
-            'sesi' => 'Praktikum 1',
-            'file_soal_path' => 'xii/praktikum-1/DATABASE/SOAL_PRAKTIKUM_1_DATABASE_XII.md',
-            'file_sql_path' => null,
-            'tipe_pengumpulan' => 'file_sql',
-            'is_active' => 1
-        ],
-        [
-            'id' => 10,
-            'judul' => 'Praktikum 2 - Web Laravel: Pengelolaan Katalog Obat (CRUD 1 Tabel)',
-            'tingkat' => 'XII',
-            'kategori' => 'Web (Laravel)',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xii/praktikum-2/WEB_LARAVEL/SOAL_PRAKTIKUM_2_LARAVEL_XII.md',
-            'file_sql_path' => 'xii/praktikum-2/WEB_LARAVEL/database_obat.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 0
-        ],
-        [
-            'id' => 11,
-            'judul' => 'Praktikum 2 - Desktop C# WinForms: Pengelolaan Stok Suplemen & Alkes (CRUD 1 Tabel)',
-            'tingkat' => 'XII',
-            'kategori' => 'Desktop (C#)',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xii/praktikum-2/DESKTOP_CSHARP/SOAL_PRAKTIKUM_2_DESKTOP_XII.md',
-            'file_sql_path' => 'xii/praktikum-2/DESKTOP_CSHARP/database_suplemen.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 0
-        ],
-        [
-            'id' => 12,
-            'judul' => 'Praktikum 2 - Basis Data SQL: DML Bersyarat, WHERE Lanjutan & Agregasi Kargo',
-            'tingkat' => 'XII',
-            'kategori' => 'Basis Data',
-            'sesi' => 'Praktikum 2',
-            'file_soal_path' => 'xii/praktikum-2/DATABASE/SOAL_PRAKTIKUM_2_DATABASE_XII.md',
-            'file_sql_path' => 'xii/praktikum-2/DATABASE/skema_awal_praktikum_2_xii.sql',
-            'tipe_pengumpulan' => 'file_sql',
-            'is_active' => 0
-        ],
-        [
-            'id' => 13,
-            'judul' => 'Remedial - Web Laravel: Daftar Vitamin Apotek (Tampil, Tambah & Hapus)',
-            'tingkat' => 'XII',
-            'kategori' => 'Web (Laravel)',
-            'sesi' => 'Remedial',
-            'file_soal_path' => 'xii/remedial/WEB_LARAVEL/SOAL_REMEDIAL_LARAVEL_XII.md',
-            'file_sql_path' => 'xii/remedial/WEB_LARAVEL/database_vitamin.sql',
-            'tipe_pengumpulan' => 'github_link',
-            'is_active' => 0
-        ]
-    ];
-
-    // Cek apakah data soal sudah diisi
-    $stmtCheckSoal = $pdo->query("SELECT COUNT(*) FROM `soal`");
-    $existingSoalCount = (int)$stmtCheckSoal->fetchColumn();
-    $stmtCheckSoal->closeCursor();
-
-    if ($existingSoalCount < count($soalList)) {
-        $upsertSoal = $pdo->prepare("
-            INSERT INTO `soal` (`id`, `judul`, `tingkat`, `kategori`, `sesi`, `file_soal_path`, `file_sql_path`, `tipe_pengumpulan`, `is_active`)
-            VALUES (:id, :judul, :tingkat, :kategori, :sesi, :file_soal_path, :file_sql_path, :tipe_pengumpulan, :is_active)
-            ON DUPLICATE KEY UPDATE
-                `judul` = VALUES(`judul`),
-                `tingkat` = VALUES(`tingkat`),
-                `kategori` = VALUES(`kategori`),
-                `sesi` = VALUES(`sesi`),
-                `file_soal_path` = VALUES(`file_soal_path`),
-                `file_sql_path` = VALUES(`file_sql_path`),
-                `tipe_pengumpulan` = VALUES(`tipe_pengumpulan`)
-        ");
-
-        foreach ($soalList as $s) {
-            $upsertSoal->execute($s);
-        }
-        $upsertSoal->closeCursor();
-    }
+    // Sinkronisasi otomatis katalog soal dari src/config/soal_catalog.php
+    syncSoalCatalog($pdo);
 
     $initialized = true;
+}
+
+function getSoalCatalogPath(): string {
+    return __DIR__ . '/soal_catalog.php';
+}
+
+function getSoalCatalog(): array {
+    $catalogPath = getSoalCatalogPath();
+    if (!file_exists($catalogPath)) {
+        return [];
+    }
+
+    $catalog = require $catalogPath;
+    return is_array($catalog) ? $catalog : [];
+}
+
+function getAppMeta(PDO $pdo, string $key): ?string {
+    $stmt = $pdo->prepare("SELECT `meta_value` FROM `app_meta` WHERE `meta_key` = :key LIMIT 1");
+    $stmt->execute([':key' => $key]);
+    $value = $stmt->fetchColumn();
+    $stmt->closeCursor();
+
+    return $value === false ? null : (string)$value;
+}
+
+function setAppMeta(PDO $pdo, string $key, string $value): void {
+    $stmt = $pdo->prepare("
+        INSERT INTO `app_meta` (`meta_key`, `meta_value`)
+        VALUES (:key, :value)
+        ON DUPLICATE KEY UPDATE `meta_value` = VALUES(`meta_value`)
+    ");
+    $stmt->execute([
+        ':key' => $key,
+        ':value' => $value,
+    ]);
+    $stmt->closeCursor();
+}
+
+/**
+ * Menyinkronkan daftar soal dari src/config/soal_catalog.php ke tabel `soal`.
+ * Berjalan otomatis saat hash berkas konfigurasi berubah atau jumlah soal di DB belum lengkap.
+ * Status `is_active` lokal guru pada soal yang sudah ada tetap dipertahankan.
+ */
+function syncSoalCatalog(PDO $pdo, bool $force = false): array {
+    $catalogPath = getSoalCatalogPath();
+    if (!file_exists($catalogPath)) {
+        return ['synced' => false, 'inserted' => 0, 'updated' => 0, 'total' => 0];
+    }
+
+    $catalog = getSoalCatalog();
+    $totalCatalog = count($catalog);
+    $fileHash = hash_file('sha256', $catalogPath);
+    $syncSignature = 'v1:' . ($fileHash !== false ? $fileHash : md5((string)filemtime($catalogPath)));
+
+    $savedSignature = getAppMeta($pdo, 'soal_catalog_hash');
+    $stmtCount = $pdo->query("SELECT COUNT(*) FROM `soal`");
+    $existingCount = (int)$stmtCount->fetchColumn();
+    $stmtCount->closeCursor();
+
+    if (!$force && $savedSignature === $syncSignature && $existingCount >= $totalCatalog) {
+        return ['synced' => false, 'inserted' => 0, 'updated' => 0, 'total' => $totalCatalog];
+    }
+
+    $stmtFindById = $pdo->prepare("SELECT `id` FROM `soal` WHERE `id` = :id LIMIT 1");
+    $stmtFindByPath = $pdo->prepare("SELECT `id` FROM `soal` WHERE `file_soal_path` = :path LIMIT 1");
+
+    $stmtInsertWithId = $pdo->prepare("
+        INSERT INTO `soal` (`id`, `judul`, `tingkat`, `kategori`, `sesi`, `file_soal_path`, `file_sql_path`, `tipe_pengumpulan`, `is_active`)
+        VALUES (:id, :judul, :tingkat, :kategori, :sesi, :file_soal_path, :file_sql_path, :tipe_pengumpulan, :is_active)
+    ");
+
+    $stmtInsertAuto = $pdo->prepare("
+        INSERT INTO `soal` (`judul`, `tingkat`, `kategori`, `sesi`, `file_soal_path`, `file_sql_path`, `tipe_pengumpulan`, `is_active`)
+        VALUES (:judul, :tingkat, :kategori, :sesi, :file_soal_path, :file_sql_path, :tipe_pengumpulan, :is_active)
+    ");
+
+    $stmtUpdateById = $pdo->prepare("
+        UPDATE `soal`
+        SET `judul` = :judul,
+            `tingkat` = :tingkat,
+            `kategori` = :kategori,
+            `sesi` = :sesi,
+            `file_soal_path` = :file_soal_path,
+            `file_sql_path` = :file_sql_path,
+            `tipe_pengumpulan` = :tipe_pengumpulan
+        WHERE `id` = :id
+    ");
+
+    $inserted = 0;
+    $updated = 0;
+
+    $startedTx = false;
+    if (!$pdo->inTransaction()) {
+        $pdo->beginTransaction();
+        $startedTx = true;
+    }
+
+    try {
+        foreach ($catalog as $item) {
+            if (empty($item['judul']) || empty($item['tingkat']) || empty($item['kategori']) || empty($item['sesi']) || empty($item['file_soal_path']) || empty($item['tipe_pengumpulan'])) {
+                continue;
+            }
+
+            $payload = [
+                ':judul' => (string)$item['judul'],
+                ':tingkat' => (string)$item['tingkat'],
+                ':kategori' => (string)$item['kategori'],
+                ':sesi' => (string)$item['sesi'],
+                ':file_soal_path' => (string)$item['file_soal_path'],
+                ':file_sql_path' => isset($item['file_sql_path']) && $item['file_sql_path'] !== '' ? (string)$item['file_sql_path'] : null,
+                ':tipe_pengumpulan' => (string)$item['tipe_pengumpulan'],
+            ];
+            $defaultActive = isset($item['is_active']) ? (int)$item['is_active'] : 0;
+            $explicitId = isset($item['id']) && (int)$item['id'] > 0 ? (int)$item['id'] : null;
+
+            $targetId = null;
+            if ($explicitId !== null) {
+                $stmtFindById->execute([':id' => $explicitId]);
+                $foundId = $stmtFindById->fetchColumn();
+                $stmtFindById->closeCursor();
+                if ($foundId !== false) {
+                    $targetId = (int)$foundId;
+                }
+            }
+
+            if ($targetId === null) {
+                $stmtFindByPath->execute([':path' => $payload[':file_soal_path']]);
+                $foundByPath = $stmtFindByPath->fetchColumn();
+                $stmtFindByPath->closeCursor();
+                if ($foundByPath !== false) {
+                    $targetId = (int)$foundByPath;
+                }
+            }
+
+            if ($targetId !== null) {
+                $stmtUpdateById->execute($payload + [':id' => $targetId]);
+                $stmtUpdateById->closeCursor();
+                $updated++;
+            } elseif ($explicitId !== null) {
+                $stmtInsertWithId->execute($payload + [
+                    ':id' => $explicitId,
+                    ':is_active' => $defaultActive,
+                ]);
+                $stmtInsertWithId->closeCursor();
+                $inserted++;
+            } else {
+                $stmtInsertAuto->execute($payload + [
+                    ':is_active' => $defaultActive,
+                ]);
+                $stmtInsertAuto->closeCursor();
+                $inserted++;
+            }
+        }
+
+        setAppMeta($pdo, 'soal_catalog_hash', $syncSignature);
+        setAppMeta($pdo, 'soal_last_synced_at', date('Y-m-d H:i:s'));
+
+        if ($startedTx && $pdo->inTransaction()) {
+            $pdo->commit();
+        }
+    } catch (Throwable $e) {
+        if ($startedTx && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    return [
+        'synced' => true,
+        'inserted' => $inserted,
+        'updated' => $updated,
+        'total' => $totalCatalog,
+    ];
 }

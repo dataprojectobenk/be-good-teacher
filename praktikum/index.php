@@ -309,6 +309,26 @@ if ($action === 'toggle_soal' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Aksi: Sinkronisasi Ulang Katalog Soal Secara Manual (Khusus Guru / Admin)
+if ($action === 'sync_soal' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireAdmin();
+    $tingkat = sanitize($_POST['tingkat'] ?? '');
+    $syncResult = syncSoalCatalog($pdo, true);
+
+    setFlashMessage(
+        'success',
+        sprintf(
+            'Katalog soal berhasil disinkronkan (%d ditambahkan, %d diperbarui dari %d paket konfigurasi).',
+            $syncResult['inserted'],
+            $syncResult['updated'],
+            $syncResult['total']
+        )
+    );
+    $redirectUrl = 'index.php?page=kontrol_sesi' . (!empty($tingkat) && $tingkat !== 'ALL' ? '&tingkat=' . urlencode($tingkat) : '');
+    header('Location: ' . $redirectUrl);
+    exit;
+}
+
 // Aksi: Penilaian Jawaban Siswa (Khusus Guru / Admin)
 if ($action === 'nilai_jawaban' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     requireAdmin();

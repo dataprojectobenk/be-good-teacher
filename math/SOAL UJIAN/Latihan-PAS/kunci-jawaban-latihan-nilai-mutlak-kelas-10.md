@@ -129,23 +129,28 @@ $$
 ### Pembahasan Bagian C: Soal Uraian
 
 #### Pembahasan Soal 8
-**Diketahui:** $|2x - 1| = |x + 4|$.
+**Diketahui:** $|3x + 6| = 12$.
 
 **Penyelesaian:**
-Kuadratkan kedua ruas dan faktorkan menggunakan $a^2 - b^2 = (a + b)(a - b)$:
+Gunakan sifat $|u| = a \iff u = a \text{ atau } u = -a$:
+- Kemungkinan 1:
 $$
 \begin{aligned}
-(2x - 1)^2 &= (x + 4)^2 \\
-(2x - 1)^2 - (x + 4)^2 &= 0 \\
-\big[(2x - 1) + (x + 4)\big]\big[(2x - 1) - (x + 4)\big] &= 0 \\
-(3x + 3)(x - 5) &= 0
+3x + 6 &= 12 \\
+3x &= 6 \\
+x &= 2
 \end{aligned}
 $$
-Diperoleh:
-- $3x + 3 = 0 \implies 3x = -3 \implies x = -1$
-- $x - 5 = 0 \implies x = 5$
+- Kemungkinan 2:
+$$
+\begin{aligned}
+3x + 6 &= -12 \\
+3x &= -18 \\
+x &= -6
+\end{aligned}
+$$
 
-**Kesimpulan:** Himpunan penyelesaiannya adalah **$\{-1, 5\}$**.
+**Kesimpulan:** Himpunan penyelesaiannya adalah **$\{-6, 2\}$**.
 
 ---
 
@@ -208,6 +213,6 @@ b. Bilangan bulat $x$ yang memenuhi $-1 \le x \le 4$ adalah $-1, \; 0, \; 1, \; 
 | **5** | Pertidaksamaan Nilai Mutlak | $\{x \mid -3 < x < 9, \; x \in \mathbb{R}\}$ |
 | **6** | Pertidaksamaan Nilai Mutlak | $\{x \mid -4 \le x \le 3, \; x \in \mathbb{R}\}$ |
 | **7** | Pertidaksamaan Nilai Mutlak | $\{x \mid x < -3 \text{ atau } x > 7, \; x \in \mathbb{R}\}$ |
-| **8** | Persamaan Dua Nilai Mutlak | $\{-1, 5\}$ |
+| **8** | Persamaan Nilai Mutlak | $\{-6, 2\}$ |
 | **9** | Pertidaksamaan Nilai Mutlak | $\{x \mid x \le -1 \text{ atau } x \ge 5, \; x \in \mathbb{R}\}$ |
 | **10** | Pertidaksamaan & Bilangan Bulat | a. $\{x \mid -1 \le x \le 4, \; x \in \mathbb{R}\}$; b. $\{-1, 0, 1, 2, 3, 4\}$ |

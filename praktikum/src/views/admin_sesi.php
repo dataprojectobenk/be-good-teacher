@@ -18,6 +18,8 @@ $totalSoalAktif = (int)$pdo->query("SELECT COUNT(*) FROM soal WHERE is_active = 
 $totalSoalNonaktif = (int)$pdo->query("SELECT COUNT(*) FROM soal WHERE is_active = 0")->fetchColumn();
 $totalSiswa = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'siswa'")->fetchColumn();
 $totalPengumpulan = (int)$pdo->query("SELECT COUNT(*) FROM pengumpulan")->fetchColumn();
+$lastSyncedAt = getAppMeta($pdo, 'soal_last_synced_at') ?? '-';
+$catalogCount = count(getSoalCatalog());
 
 // Ambil soal berdasarkan filter tingkat
 if ($tingkatFilter === 'XI') {
@@ -41,6 +43,12 @@ $allSoal = $stmtAllSoal->fetchAll();
         </p>
     </div>
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <form action="index.php?action=sync_soal" method="POST" style="display: inline;">
+            <input type="hidden" name="tingkat" value="<?= htmlspecialchars($tingkatFilter) ?>">
+            <button type="submit" class="btn btn-secondary" style="font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;" title="Katalog soal otomatis tersinkronisasi saat konfigurasi berubah (Terakhir: <?= htmlspecialchars($lastSyncedAt) ?>)">
+                🔄 Sinkronkan Katalog (<?= $catalogCount ?>)
+            </button>
+        </form>
         <a href="index.php?page=pengumpulan" class="btn btn-primary" style="font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
             📥 Monitoring Pengumpulan Jawaban Live &rarr;
         </a>
@@ -98,7 +106,7 @@ $allSoal = $stmtAllSoal->fetchAll();
                 - Khusus Tingkat XII
             <?php endif; ?>
         </span>
-        <span style="font-size: 12px; color: #64748b;">Hanya soal dengan status AKTIF yang dapat dilihat dan dikerjakan oleh siswa</span>
+        <span style="font-size: 12px; color: #64748b;">Hanya soal dengan status AKTIF yang dapat dilihat dan dikerjakan oleh siswa · Auto-sync katalog: <strong><?= htmlspecialchars($lastSyncedAt) ?></strong></span>
     </div>
     <div class="card-body" style="padding: 0;">
         <div style="overflow-x: auto;">

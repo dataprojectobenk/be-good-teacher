@@ -27,7 +27,7 @@
 
 ### C. Soal Uraian:
 
-8. Tentukan himpunan penyelesaian dari persamaan nilai mutlak $|2x - 1| = |x + 4|$!
+8. Tentukan himpunan penyelesaian dari persamaan nilai mutlak $|3x + 6| = 12$!
 
 9. Tentukan himpunan penyelesaian dari pertidaksamaan nilai mutlak $|3x - 6| \ge 9$ untuk $x \in \mathbb{R}$!
 
