@@ -188,4 +188,15 @@ return [
         'tipe_pengumpulan' => 'file_sql',
         'is_active' => 0,
     ],
+    [
+        'id' => 16,
+        'judul' => 'Remedial - Desktop C# WinForms: Antrean Resep Obat (CRUD Sederhana)',
+        'tingkat' => 'XII',
+        'kategori' => 'Desktop (C#)',
+        'sesi' => 'Remedial',
+        'file_soal_path' => 'xii/remedial/DESKTOP_CSHARP/SOAL_REMEDIAL_DESKTOP_XII.md',
+        'file_sql_path' => 'xii/remedial/DESKTOP_CSHARP/database_resep.sql',
+        'tipe_pengumpulan' => 'github_link',
+        'is_active' => 0,
+    ],
 ];
