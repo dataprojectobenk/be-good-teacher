@@ -1,4 +1,4 @@
-# Bahan Ajar Pertemuan 1 — Pengenalan Flutter
+# Bahan Ajar Pertemuan 1 — Pengenalan Pemrograman Mobile dan Dart Pertama
 
 ## Identitas pertemuan
 
@@ -7,54 +7,77 @@
 | Mata kuliah | Pemrograman Mobile |
 | Bobot | 4 SKS |
 | Pertemuan | 1 dari 14 pertemuan |
-| Topik | Pengenalan Flutter |
+| Topik | Pengenalan pemrograman mobile, instalasi alat, dan program Dart pertama |
 | Pertemuan sebelumnya | — |
-| Praktik | Project pertama berhasil dijalankan di emulator atau HP |
+| Praktik | Program Dart pertama di DartPad menampilkan teks dan variabel sederhana |
 
 ## Tujuan pembelajaran
 
 Setelah mengikuti pertemuan ini, mahasiswa mampu:
 
-1. Menjelaskan apa itu Flutter dengan bahasa sendiri.
-2. Menjelaskan peran bahasa Dart di dalam Flutter.
-3. Menyiapkan Flutter SDK, Android Studio, dan Visual Studio Code.
-4. Membuat project Flutter baru dari Visual Studio Code.
-5. Menjalankan aplikasi pertama di emulator atau HP.
-6. Mencoba fitur *hot reload* dengan mengubah teks pada aplikasi.
+1. Menjelaskan apa itu pemrograman mobile dengan bahasa sendiri.
+2. Menjelaskan perbedaan sederhana aplikasi Android dan iOS.
+3. Menjelaskan apa itu Flutter dan apa peran bahasa Dart di dalamnya.
+4. Menyiapkan Flutter SDK, Android Studio, dan Visual Studio Code.
+5. Membuka dan menggunakan DartPad di browser.
+6. Menulis program Dart pertama dengan `void main()` dan `print()`.
+7. Membuat variabel sederhana dan menampilkannya dengan `print()`.
 
 ## Cara menggunakan bahan ajar ini
 
 Baca materi dari atas ke bawah, lalu ikuti setiap langkah praktiknya secara berurutan. Pada pertemuan ini ada dua jenis praktik:
 
 - Menyiapkan alat: menginstal Flutter SDK, Android Studio, dan Visual Studio Code, lengkap dengan plugin dan *extension* Dart serta Flutter.
-- Membuat dan menjalankan project: membuat project pertama dari Visual Studio Code, menjalankannya di emulator atau HP, lalu mencoba *hot reload*.
+- Menulis program pertama: menulis kode Dart di **DartPad**, tanpa membuat project Flutter.
 
-Belum ada materi login, CRUD, atau logika yang rumit pada pertemuan ini. Tujuannya hanya satu: semua mahasiswa bisa membuat dan menjalankan project pertamanya dengan benar, sebelum masuk ke dasar bahasa Dart pada Pertemuan 2.
+Pertemuan ini sengaja **belum** membuat dan menjalankan project Flutter. Alasannya sederhana: isi project Flutter ditulis dengan bahasa Dart. Jika Dart belum dikenal, kode di dalam project hanya akan disalin tanpa dipahami.
+
+Urutan belajar pada mata kuliah ini adalah **Dart dulu, baru Flutter**:
+
+- Pertemuan 1–4: dasar bahasa Dart.
+- Pertemuan 5: project Flutter pertama dibuat dan dijalankan, setelah dasar Dart selesai.
+
+Belum ada materi login, CRUD, widget, atau logika yang rumit pada pertemuan ini.
 
 ---
 
-## 1. Apa itu Flutter?
+## 1. Apa itu pemrograman mobile?
 
-Flutter adalah alat dari Google untuk membuat aplikasi mobile.
+Pemrograman mobile adalah kegiatan membuat aplikasi yang berjalan di perangkat bergerak, terutama HP dan tablet.
 
-Dengan Flutter, kode ditulis satu kali, lalu aplikasi itu bisa dijalankan di banyak platform. Cara ini disebut *satu codebase, banyak platform*.
+Contoh aplikasi mobile yang dipakai sehari-hari:
 
-| Hal | Penjelasan |
+- Aplikasi pesan, contohnya WhatsApp.
+- Aplikasi belanja dan pembayaran.
+- Aplikasi kampus, perbankan, dan transportasi.
+
+Aplikasi mobile berbeda dengan aplikasi desktop. Layarnya lebih kecil, penggunanya memakai sentuhan, dan aplikasi harus tetap ringan supaya nyaman dipakai di HP.
+
+### Android dan iOS
+
+Dua sistem operasi mobile yang paling banyak dipakai adalah:
+
+| Sistem operasi | Penjelasan sederhana |
 | --- | --- |
-| Satu *codebase* | Tidak perlu menulis aplikasi Android dan iOS secara terpisah dari awal |
-| Banyak platform | Hasilnya bisa dijalankan di Android, iOS, dan web |
-| Dibuat oleh | Google |
+| Android | Dipakai di banyak merek HP, dikembangkan oleh Google |
+| iOS | Dipakai khusus di iPhone, dikembangkan oleh Apple |
+
+Dulu, aplikasi Android dan iOS biasanya dibuat terpisah dengan bahasa yang berbeda. Cara itu memakan waktu karena pekerjaan yang sama dilakukan dua kali.
+
+Sekarang ada cara yang lebih sederhana: menulis kode **satu kali**, lalu hasilnya bisa dijalankan di Android dan iOS. Cara ini disebut *satu codebase, banyak platform*, dan inilah cara kerja Flutter yang dipakai pada mata kuliah ini.
+
+## 2. Mengenal Flutter dan Dart
+
+Flutter adalah alat dari Google untuk membuat aplikasi mobile dari satu *codebase*.
 
 Flutter bisa dipahami dengan dua cara sederhana:
 
 - **Sebagai SDK** (*Software Development Kit*), yaitu kumpulan alat yang dipakai untuk membuat, menjalankan, dan meng-*compile* kode menjadi aplikasi.
 - **Sebagai *framework***, yaitu kerangka kerja yang sudah menyediakan banyak komponen siap pakai, sehingga kita tidak perlu membuat semuanya dari nol.
 
-Komponen siap pakai di Flutter disebut *widget*, contohnya teks, tombol, dan kolom isian. Widget baru dipelajari satu per satu mulai Pertemuan 5. Pada pertemuan ini, cukup kenal namanya dulu.
+Komponen siap pakai di Flutter disebut *widget*, contohnya teks, tombol, dan kolom isian. Widget baru dipelajari mulai Pertemuan 5, setelah dasar Dart selesai. Pada pertemuan ini, cukup kenal namanya dulu.
 
-Satu keunggulan Flutter yang langsung terasa saat praktik adalah *hot reload*: perubahan kode bisa langsung terlihat di emulator tanpa menjalankan ulang aplikasi dari awal. Fitur ini dicoba pada Bagian 8.
-
-## 2. Bahasa Dart
+### Peran bahasa Dart
 
 Flutter hanya menggunakan satu bahasa pemrograman, yaitu **Dart**.
 
@@ -67,15 +90,94 @@ Pembagian perannya sederhana:
 | Dart | Bahasa untuk menulis logika dan tampilan aplikasi |
 | Flutter | *Framework* yang menyediakan alat dan komponennya |
 
-Pada pertemuan ini, sintaks Dart belum perlu dihafal. Cukup pahami dulu posisinya: setiap kode yang ditulis di project Flutter adalah kode Dart.
+Karena semua kode Flutter ditulis dengan Dart, memahami Dart adalah langkah pertama. Tanpa dasar Dart, baris-baris kode Flutter seperti `void main()`, variabel, dan *class* akan terlihat asing.
 
-Dasar bahasa Dart dipelajari bertahap pada tiga pertemuan berikutnya:
+Dasar bahasa Dart dipelajari bertahap pada empat pertemuan pertama:
 
-- Pertemuan 2: variabel dan tipe data.
+- Pertemuan 1: program Dart pertama, `print()` dan variabel sederhana.
+- Pertemuan 2: variabel dan tipe data secara lengkap.
 - Pertemuan 3: kondisi dan perulangan.
 - Pertemuan 4: *class* dan objek.
 
-Sebagai gambaran paling awal, program Dart paling sederhana hanya menampilkan teks seperti ini, dan bisa langsung dicoba di **DartPad** di browser:
+Setelah itu, pada Pertemuan 5, barulah project Flutter pertama dibuat dan dijalankan. Pada saat itu, kode di dalam project sudah bisa dibaca dan dipahami, bukan sekadar disalin.
+
+## 3. Alat yang disiapkan
+
+Untuk pemula, hanya ada tiga alat utama yang perlu disiapkan. Ikuti panduan resmi di dokumentasi Flutter, lalu sesuaikan dengan sistem operasi yang dipakai, Windows atau macOS.
+
+| Alat | Fungsi untuk pemula |
+| --- | --- |
+| Flutter SDK | Alat inti untuk membuat, menjalankan, dan meng-*compile* project Flutter |
+| Android Studio | Menyediakan Android *emulator* dan perangkat pendukung untuk menjalankan aplikasi Android |
+| Visual Studio Code | *Text editor* ringan untuk menulis kode |
+
+Tempat mengunduhnya:
+
+- Flutter SDK: dari dokumentasi resmi Flutter di flutter.dev.
+- Android Studio: dari developer.android.com/studio.
+- Visual Studio Code: dari code.visualstudio.com/download.
+
+Khusus pengguna macOS, untuk kebutuhan iOS juga dikenalkan Xcode. Pengguna Windows cukup fokus pada Android terlebih dahulu.
+
+Alat-alat ini disiapkan sejak Pertemuan 1 supaya tidak mengganggu praktik pada pertemuan berikutnya. Namun, untuk praktik Dart pada Pertemuan 1–4, alat utama yang benar-benar dipakai adalah **DartPad** di browser. Flutter SDK, Android Studio, dan Visual Studio Code akan dipakai penuh mulai Pertemuan 5 saat project Flutter pertama dibuat.
+
+## 4. Langkah instalasi
+
+Lakukan langkah berikut secara berurutan:
+
+1. Buka dokumentasi Flutter, pilih sistem operasi yang dipakai, lalu unduh dan pasang Flutter SDK.
+2. Instal Android Studio.
+3. Instal Visual Studio Code.
+4. Di Android Studio, instal plugin **Dart** dan **Flutter**.
+5. Di Visual Studio Code, instal *extension* **Dart** dan **Flutter** juga.
+
+Kesalahan yang paling sering terjadi: *extension* Flutter di Visual Studio Code belum terpasang. Jika itu terjadi, kembali ke langkah 5, instal *extension*-nya, lalu tutup dan buka kembali Visual Studio Code.
+
+Hasil instalasi pada pertemuan ini cukup dibuktikan dengan tiga alat di atas sudah terpasang dan plugin serta *extension* Dart dan Flutter sudah aktif. Belum perlu membuat project apa pun.
+
+### Periksa pemahaman sebelum praktik
+
+Jawab singkat, satu sampai dua kalimat untuk tiap pertanyaan:
+
+1. Apa perbedaan peran Flutter SDK dan Visual Studio Code?
+2. Mengapa plugin dan *extension* Dart serta Flutter perlu dipasang di Android Studio dan di Visual Studio Code?
+3. Mengapa pada mata kuliah ini bahasa Dart dipelajari dulu sebelum membuat project Flutter?
+
+## 5. Mengenal DartPad
+
+DartPad adalah tempat mencoba kode Dart langsung di browser, tanpa instal aplikasi tambahan.
+
+Cara membukanya:
+
+1. Buka browser, lalu kunjungi **dartpad.dev**.
+2. Hapus isi editor jika masih ada contoh kode bawaan.
+3. Tulis atau salin kode Dart ke editor.
+4. Tekan tombol **Run**.
+5. Lihat hasilnya pada bagian keluaran (*output*) di sebelah kanan.
+
+Bagian-bagian DartPad yang perlu dikenal hanya tiga:
+
+| Bagian | Fungsinya |
+| --- | --- |
+| Editor | Tempat menulis kode Dart |
+| Tombol *Run* | Menjalankan kode yang sudah ditulis |
+| Keluaran (*output*) | Tempat hasil program ditampilkan |
+
+DartPad dipakai pada Pertemuan 1–4 untuk semua praktik dasar Dart. Dengan DartPad, mahasiswa bisa fokus pada bahasanya dulu, tanpa terganggu urusan membuat project, memilih *emulator*, atau menjalankan aplikasi.
+
+## 6. Program Dart pertama: print()
+
+Setiap program Dart selalu dimulai dari bagian ini:
+
+```dart
+void main() {
+  // perintah ditulis di dalam tanda kurung kurawal ini
+}
+```
+
+Baris `void main() { ... }` adalah bagian yang pertama dijalankan Dart. Semua perintah pada pertemuan ini ditulis di dalamnya.
+
+Untuk menampilkan teks ke layar, gunakan fungsi `print()`:
 
 ```dart
 void main() {
@@ -89,183 +191,155 @@ Hasilnya:
 Halo, Dart!
 ```
 
-Baris `void main() { ... }` adalah bagian yang pertama dijalankan Dart. Fungsi `print()` dipakai untuk menampilkan teks ke layar. Keduanya dipakai lagi terus-menerus pada Pertemuan 2 sampai 4.
+Hal sederhana yang perlu diperhatikan:
 
-## 3. Alat yang disiapkan
+- Teks ditulis di dalam tanda kutip satu `'...'`.
+- Perintah `print(...)` diakhiri tanda titik koma `;`.
+- Tanda kurung kurawal buka `{` dan tutup `}` harus berpasangan.
 
-Untuk pemula, hanya ada tiga alat utama yang perlu disiapkan. Ikuti panduan resmi di dokumentasi Flutter, lalu sesuaikan dengan sistem operasi yang dipakai, Windows atau macOS.
-
-| Alat | Fungsi untuk pemula |
-| --- | --- |
-| Flutter SDK | Alat inti untuk membuat, menjalankan, dan meng-*compile* project Flutter |
-| Android Studio | Menyediakan Android *emulator* dan perangkat pendukung untuk menjalankan aplikasi Android |
-| Visual Studio Code | *Text editor* ringan untuk menulis kode dan membuat project dari satu tempat |
-
-Tempat mengunduhnya:
-
-- Flutter SDK: dari dokumentasi resmi Flutter di flutter.dev.
-- Android Studio: dari developer.android.com/studio.
-- Visual Studio Code: dari code.visualstudio.com/download.
-
-Khusus pengguna macOS, untuk kebutuhan iOS juga dikenalkan Xcode. Pengguna Windows cukup fokus pada Android terlebih dahulu, karena itu platform yang paling mudah untuk mencoba aplikasi pertama.
-
-## 4. Langkah instalasi
-
-Lakukan langkah berikut secara berurutan:
-
-1. Buka dokumentasi Flutter, pilih sistem operasi yang dipakai, lalu unduh dan pasang Flutter SDK.
-2. Instal Android Studio.
-3. Instal Visual Studio Code.
-4. Di Android Studio, instal plugin **Dart** dan **Flutter**.
-5. Di Visual Studio Code, instal *extension* **Dart** dan **Flutter** juga.
-
-Setelah langkah ini selesai, project sudah bisa dibuat langsung dari Visual Studio Code.
-
-Kesalahan yang paling sering terjadi: *extension* Flutter di Visual Studio Code belum terpasang, sehingga perintah pembuatan project tidak muncul. Jika itu terjadi, kembali ke langkah 5, instal *extension*-nya, lalu tutup dan buka kembali Visual Studio Code.
-
-### Periksa pemahaman sebelum praktik
-
-Jawab singkat, satu sampai dua kalimat untuk tiap pertanyaan:
-
-1. Apa perbedaan peran Flutter SDK dan Visual Studio Code?
-2. Mengapa plugin dan *extension* Dart serta Flutter perlu dipasang di Android Studio dan di Visual Studio Code?
-3. Jika memakai Windows, platform apa yang paling mudah untuk mencoba aplikasi pertama?
-
-## 5. Membuat project pertama
-
-Project baru dibuat dari Visual Studio Code dengan langkah berikut:
-
-1. Buka Visual Studio Code, lalu tekan **F1**.
-2. Ketik dan pilih **Flutter: Create New Application Project**.
-3. Pilih folder tempat project akan disimpan.
-4. Beri nama project, misalnya `aplikasi_pertama`, lalu tekan **Enter**.
-5. Tunggu sampai Flutter SDK selesai membuat kode bawaan project.
-
-Aturan nama project yang sederhana: gunakan huruf kecil semua, dan pisahkan kata dengan garis bawah, contohnya `aplikasi_pertama` atau `latihan_flutter_01`. Jangan memakai spasi.
-
-Setelah project jadi, jangan khawatir dengan semua folder yang muncul. Untuk pertemuan pertama, fokus hanya pada folder `lib`. Di folder itulah kode yang menghasilkan tampilan aplikasi berada.
-
-## 6. Struktur project: folder lib dan file main.dart
-
-Di dalam folder `lib` ada satu file utama bernama `main.dart`. File inilah yang pertama dibaca saat aplikasi dijalankan.
-
-Isi bawaan `main.dart` pada project baru adalah aplikasi *counter*: ada teks penjelas dan satu tombol, dan setiap kali tombol ditekan, angkanya bertambah satu.
-
-Tampilan sederhana ini memang disengaja. Tujuannya supaya mahasiswa bisa fokus pada alur membuat dan menjalankan project, bukan pada logika yang rumit.
-
-Untuk pertemuan ini, dari seluruh isi `main.dart` cukup kenali tiga hal:
-
-| Bagian | Artinya secara sederhana |
-| --- | --- |
-| `void main()` | Bagian yang pertama dijalankan saat aplikasi dibuka |
-| `runApp(...)` | Perintah untuk menampilkan aplikasi ke layar |
-| Teks di dalam file | Teks inilah yang nanti diubah untuk mencoba *hot reload* |
-
-Struktur aplikasi dan widget dasar seperti `MaterialApp`, `Scaffold`, `AppBar`, dan `Text` dibahas pelan-pelan pada Pertemuan 5.
-
-## 7. Menjalankan project di emulator atau HP
-
-Setelah project dibuat, jalankan dengan langkah berikut:
-
-1. Pilih dulu *emulator* atau *device* tujuan. Di Windows, gunakan Android *emulator*. Di macOS, bisa memakai iPhone *simulator* atau Android *emulator*.
-2. Sebagai pilihan lain, HP fisik bisa dipakai melalui *USB debugging*.
-3. Jalankan aplikasi dengan perintah *run* di Visual Studio Code.
-4. Tunggu sampai proses instal selesai dan aplikasi tampil di *emulator* atau HP.
-
-Jika aplikasi *counter* bawaan sudah tampil dan tombolnya bisa ditekan, berarti project pertama sudah berhasil dijalankan. Itulah hasil praktik utama pertemuan ini.
-
-## 8. Hot reload
-
-*Hot reload* adalah fitur untuk melihat perubahan kode secara langsung, tanpa menjalankan ulang aplikasi dari awal.
-
-Coba dalam satu menit:
-
-1. Cari teks bawaan aplikasi *counter* di folder `lib`, di dalam file `main.dart`.
-2. Ubah teks tersebut menjadi kalimat sendiri, misalnya nama dan NIM kamu, atau kalimat tentang berapa kali tombol sudah diklik.
-3. Simpan file-nya.
-4. Lihat *emulator*: tampilannya langsung berubah tanpa perlu menjalankan ulang aplikasi dari awal.
-
-Jika aplikasi belum berubah setelah file disimpan, periksa dua hal:
-
-- File yang diubah benar-benar file di folder `lib` yang sedang dipakai project ini.
-- Aplikasi masih dalam keadaan berjalan di *emulator*.
-
-Dengan *hot reload*, proses mencoba-coba di Flutter terasa cepat: ubah kode, simpan, lalu langsung lihat hasilnya.
-
-## 9. Contoh program lengkap: aplikasi pertama
-
-Program berikut adalah bentuk paling sederhana dari aplikasi pertama: hanya menampilkan judul di bagian atas dan satu teks di tengah layar. Program ini bukan kode bawaan *counter*, supaya isinya lebih mudah dibaca untuk pertemuan pertama.
-
-Ganti seluruh isi file `lib/main.dart` pada project pertamamu dengan kode ini, simpan, lalu jalankan lagi.
+Coba tampilkan lebih dari satu baris:
 
 ```dart
-import 'package:flutter/material.dart';
-
 void main() {
-  runApp(const MyApp());
+  print('Selamat datang di Pemrograman Mobile');
+  print('Hari ini kita belajar Dart');
 }
+```
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+Hasilnya:
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Aplikasi Pertama'),
-        ),
-        body: const Center(
-          child: Text('Halo, Flutter!'),
-        ),
-      ),
-    );
-  }
+```text
+Selamat datang di Pemrograman Mobile
+Hari ini kita belajar Dart
+```
+
+Setiap `print()` menampilkan satu baris baru. Inilah cara paling sederhana untuk melihat hasil program, dan cara ini dipakai terus pada Pertemuan 2 sampai 4.
+
+## 7. Variabel sederhana
+
+Variabel adalah tempat untuk menyimpan data di dalam program.
+
+Bayangkan variabel seperti kotak yang diberi nama. Kotak itu berisi satu nilai, dan kita bisa memanggil nilainya dengan menyebut nama kotaknya.
+
+Contoh paling sederhana:
+
+```dart
+void main() {
+  String nama = 'Budi';
+  int umur = 20;
+
+  print(nama);
+  print(umur);
+}
+```
+
+Hasilnya:
+
+```text
+Budi
+20
+```
+
+Penjelasan singkat:
+
+| Bagian | Artinya |
+| --- | --- |
+| `String` | Tipe data untuk teks |
+| `int` | Tipe data untuk bilangan bulat |
+| `nama` dan `umur` | Nama variabel |
+| `'Budi'` dan `20` | Nilai yang disimpan |
+| `=` | Memasukkan nilai ke variabel |
+
+Variabel juga bisa ditampilkan di dalam teks dengan tanda `$` diikuti nama variabel:
+
+```dart
+void main() {
+  String nama = 'Budi';
+  int umur = 20;
+
+  print('Nama saya $nama');
+  print('Umur saya $umur tahun');
+}
+```
+
+Hasilnya:
+
+```text
+Nama saya Budi
+Umur saya 20 tahun
+```
+
+Pada pertemuan ini variabel cukup dikenalkan sampai di sini. Penjelasan lengkap tentang variabel, tipe data `String`, `int`, `double`, dan `bool`, serta `var`, `final`, dan `const` dipelajari pada Pertemuan 2.
+
+## 8. Contoh program lengkap: perkenalan diri
+
+Program berikut menggabungkan semua materi pertemuan ini: `void main()`, `print()`, dan variabel sederhana.
+
+Salin seluruh kode ini ke DartPad, lalu jalankan.
+
+```dart
+void main() {
+  // Variabel sederhana untuk data diri
+  String nama = 'Budi Santoso';
+  String nim = '2201010001';
+  String jurusan = 'Informatika';
+  int semester = 5;
+
+  // Menampilkan data dengan print
+  print('=== Perkenalan Diri ===');
+  print('Halo, Dart!');
+  print('Nama     : $nama');
+  print('NIM      : $nim');
+  print('Jurusan  : $jurusan');
+  print('Semester : $semester');
 }
 ```
 
 ### Hasil yang ditampilkan
 
 ```text
-[Aplikasi Pertama          ]  <- judul pada AppBar
-          Halo, Flutter!      <- teks di tengah layar
+=== Perkenalan Diri ===
+Halo, Dart!
+Nama     : Budi Santoso
+NIM      : 2201010001
+Jurusan  : Informatika
+Semester : 5
 ```
 
 ### Penjelasan singkat program
 
-- `import 'package:flutter/material.dart';` adalah baris untuk memakai komponen tampilan Flutter yang sudah siap pakai.
-- `void main()` adalah bagian yang pertama dijalankan, sama seperti pada program Dart di Bagian 2. Di sini isinya hanya satu perintah: `runApp(const MyApp());` untuk menampilkan aplikasi.
-- `MyApp` adalah *class* untuk aplikasi ini. Kata *class* akan dipelajari pelan-pelan pada Pertemuan 4, jadi pada pertemuan ini belum perlu dihafal cara membuatnya.
-- `MaterialApp` adalah pembungkus utama aplikasi.
-- `Scaffold` adalah kerangka satu halaman: ada bagian atas dan bagian isi.
-- `AppBar` adalah bagian atas halaman, isinya judul `Aplikasi Pertama`.
-- `Text('Halo, Flutter!')` adalah teks yang ditampilkan, dan `Center` membuatnya berada di tengah layar.
+- Semua perintah ditulis di dalam `void main() { ... }`. Bagian inilah yang pertama dijalankan Dart.
+- `nama`, `nim`, dan `jurusan` adalah variabel bertipe `String` karena isinya teks. NIM ditulis sebagai teks karena NIM tidak pernah dihitung, hanya dibaca.
+- `semester` adalah variabel bertipe `int` karena isinya bilangan bulat.
+- Setiap baris `print()` menampilkan satu baris data. Tanda `$` menyisipkan nilai variabel ke dalam teks.
 
-Semua bagian tampilan ini, yaitu *widget*, dibahas satu per satu mulai Pertemuan 5. Pada pertemuan ini cukup jalankan programnya, lalu coba *hot reload*: ubah teks `Halo, Flutter!` menjadi nama kamu sendiri, simpan file-nya, dan perhatikan teks di *emulator* langsung berubah.
+Coba ubah nilai `nama` menjadi namamu sendiri, lalu jalankan lagi. Perhatikan baris `Nama` pada hasil tampilannya ikut berubah, tanpa perlu mengubah baris `print()`-nya.
 
 ## Ringkasan
 
+- Pemrograman mobile adalah kegiatan membuat aplikasi untuk HP dan tablet, terutama untuk Android dan iOS.
 - Flutter adalah SDK dan *framework* dari Google untuk membuat aplikasi Android, iOS, dan web dari satu *codebase*.
-- Dart adalah satu-satunya bahasa yang dipakai di Flutter, dipakai untuk menulis logika dan tampilan aplikasi.
+- Dart adalah satu-satunya bahasa yang dipakai di Flutter, dipakai untuk menulis logika dan tampilan aplikasi. Karena itu, Dart dipelajari dulu pada Pertemuan 1–4, dan project Flutter pertama baru dibuat pada Pertemuan 5.
 - Alat utama untuk pemula ada tiga: Flutter SDK sebagai alat inti, Android Studio untuk *emulator* Android, dan Visual Studio Code untuk menulis kode.
 - Plugin dan *extension* Dart serta Flutter dipasang di Android Studio dan di Visual Studio Code.
-- Project dibuat dari Visual Studio Code dengan perintah *Flutter: Create New Application Project*, dan kode utamanya ada di folder `lib`, pada file `main.dart`.
-- *Hot reload* membuat perubahan kode langsung terlihat di *emulator* setelah file disimpan, tanpa menjalankan ulang aplikasi dari awal.
+- DartPad di browser dipakai untuk mencoba kode Dart tanpa membuat project. Program Dart selalu dimulai dari `void main()`, dan `print()` dipakai untuk menampilkan teks dan nilai variabel ke layar.
+- Variabel adalah tempat menyimpan data. Pada pertemuan ini baru dikenalkan variabel sederhana bertipe `String` untuk teks dan `int` untuk bilangan bulat.
 
 ## Latihan mandiri
 
 Kerjakan sendiri mengikuti langkah pada bahan ajar ini. Latihan ini membutuhkan waktu sekitar 30–45 menit.
 
-1. Siapkan Flutter SDK, Android Studio, dan Visual Studio Code, lengkap dengan plugin dan *extension* Dart serta Flutter.
-2. Buat project baru bernama `latihan_flutter_01` dari Visual Studio Code.
-3. Jalankan project di *emulator* atau HP sampai aplikasi *counter* bawaan tampil, lalu tekan tombolnya dan pastikan angkanya bertambah.
-4. Ubah teks pada aplikasi *counter* menjadi nama dan NIM kamu, simpan file-nya, dan buktikan *hot reload* bekerja.
-5. Ganti isi `lib/main.dart` dengan contoh program lengkap pada Bagian 9, jalankan lagi, ubah teks `Halo, Flutter!` menjadi namamu sendiri dengan *hot reload*, lalu ambil tangkapan layar hasil akhirnya sebagai bukti praktik.
+1. Siapkan Flutter SDK, Android Studio, dan Visual Studio Code, lengkap dengan plugin dan *extension* Dart serta Flutter, lalu buat daftar centang sederhana untuk membuktikan ketiganya sudah terpasang.
+2. Buka DartPad, tulis program dengan `void main()` yang menampilkan tiga baris teks dengan `print()`: nama mata kuliah, nama kampus, dan kalimat `Halo, Dart!`.
+3. Buat program perkenalan diri seperti contoh pada Bagian 8, tetapi isinya data kamu sendiri: nama, NIM, jurusan, dan semester. Gunakan variabel `String` dan `int`.
+4. Ubah satu nilai variabel saja, misalnya `semester`, jalankan lagi, dan tulis dalam 1–2 kalimat apa yang berubah pada hasil tampilannya.
+5. Ambil tangkapan layar hasil program perkenalan diri di DartPad sebagai bukti praktik, lalu simpan bersama kode programnya.
 
-Simpan hasil latihanmu. Project pertama ini akan dipakai lagi pada pertemuan berikutnya sebagai tempat mencoba dasar bahasa Dart.
+Simpan hasil latihanmu. Cara menulis program Dart di DartPad ini akan dipakai lagi pada Pertemuan 2 saat belajar variabel dan tipe data secara lengkap.
 
 ## Referensi pendamping
 
-- Silabus Pemrograman Mobile — Pertemuan 1: Pengenalan Flutter, apa itu Flutter dan Dart, instalasi Flutter, Android Studio, dan VS Code, membuat dan menjalankan project pertama, *hot reload*, dengan praktik project pertama berhasil dijalankan di *emulator* atau HP.
+- Silabus Pemrograman Mobile — Pertemuan 1: Pengenalan pemrograman mobile, apa itu Flutter dan Dart, instalasi Flutter SDK, Android Studio, dan VS Code, serta program Dart pertama di DartPad dengan `print()` dan variabel sederhana, dengan praktik program Dart pertama di DartPad. Project Flutter pertama dilaksanakan pada Pertemuan 5.
 - Playlist **Tutorial Flutter Bahasa Indonesia** — Kuldii Project (YouTube), video pembuka seri: FLUTTER 01 Introduction to Flutter, sesuai urutan pertemuan.
 - Dokumentasi resmi Flutter, Android Studio, dan Visual Studio Code, dipakai untuk langkah instalasi sesuai sistem operasi yang digunakan.
+- DartPad (dartpad.dev), dipakai untuk menulis dan menjalankan program Dart pertama di browser.
