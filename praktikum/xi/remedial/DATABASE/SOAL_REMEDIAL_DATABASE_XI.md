@@ -20,7 +20,7 @@
 
 ## II. BAGIAN A — PERANCANGAN BASIS DATA & TABEL (40 POIN)
 
-Buatlah basis data baru dengan nama `db_puncak_adventure`, aktifkan dengan perintah `USE db_puncak_adventure;`, lalu bangun **3 tabel** berikut sesuai Kamus Data:
+Buatlah basis data baru dengan nama `db_puncak_adventure`, aktifkan basis data tersebut, lalu bangun **3 tabel** berikut sesuai Kamus Data:
 
 ### 1. Tabel Pelanggan (`tb_pelanggan`)
 
@@ -92,27 +92,43 @@ Masukkan seluruh data dummy di bawah ini ke dalam masing-masing tabel secara ber
 
 ## IV. BAGIAN C — MANIPULASI DATA & QUERY DASAR (35 POIN)
 
-Tuliskan perintah SQL jawaban Anda untuk menyelesaikan 4 tugas berikut secara berurutan di bawah perintah `INSERT`:
+Tuliskan perintah SQL jawaban Anda untuk menyelesaikan 4 tugas berikut secara berurutan setelah pengisian data dummy:
 
-### 1. Pembaruan Status Pengembalian & Biaya Sewa (`UPDATE`)
+### 1. Pembaruan Status Pengembalian & Biaya Sewa
 
-Transaksi penyewaan dengan nomor `SW-003` (2 unit Tenda Ultralight selama 2 hari) telah selesai dan dikembalikan. Perbarui data `SW-003` pada tabel `tb_sewa` menjadi `status_sewa = 'Kembali'` dan `total_biaya = 240000.00`.
+Transaksi penyewaan dengan nomor `SW-003` (2 unit Tenda Ultralight selama 2 hari) telah selesai dan dikembalikan. Perbarui data `SW-003` pada tabel `tb_sewa` sehingga statusnya menjadi `'Kembali'` dan total biayanya menjadi `240000.00`.
 
-**Hasil Akhir Data `SW-003` yang Diharapkan:**
+**Hasil Akhir yang Diharapkan saat diverifikasi:**
+
+```sql
+SELECT no_sewa, id_pelanggan, kode_alat, total_biaya, status_sewa
+FROM tb_sewa
+WHERE no_sewa = 'SW-003';
+```
 
 | no_sewa | id_pelanggan | kode_alat | total_biaya | status_sewa |
 | :--- | :--- | :--- | :---: | :--- |
 | `SW-003` | `PLG-01` | `ALT-03` | 240000.00 | Kembali |
 
-### 2. Pembersihan Transaksi yang Dibatalkan (`DELETE`)
+### 2. Pembersihan Transaksi yang Dibatalkan
 
-Hapus seluruh data pada `tb_sewa` yang memiliki `status_sewa = 'Batal'`.
+Hapus seluruh data pada `tb_sewa` yang berstatus `'Batal'`.
 
-**Hasil Akhir yang Diharapkan:** Jumlah baris dengan `status_sewa = 'Batal'` menjadi **`0`** (tersisa 4 transaksi aktif/selesai pada `tb_sewa`).
+**Hasil Akhir yang Diharapkan saat diverifikasi:**
 
-### 3. Penyaringan & Pengurutan Perlengkapan (`SELECT ... WHERE ... ORDER BY`)
+```sql
+SELECT COUNT(*) AS sisa_batal
+FROM tb_sewa
+WHERE status_sewa = 'Batal';
+```
 
-Tampilkan kolom `kode_alat`, `nama_alat`, `kategori`, dan `stok` dari tabel `tb_perlengkapan` khusus untuk peralatan yang berkategori `'Tenda'` dan memiliki `stok` **lebih dari atau sama dengan 3**, lalu urutkan dari `stok` terbesar ke terkecil (`DESC`).
+| sisa_batal |
+| :--- |
+| 0 baris |
+
+### 3. Penyaringan & Pengurutan Perlengkapan
+
+Tampilkan kolom `kode_alat`, `nama_alat`, `kategori`, dan `stok` dari tabel `tb_perlengkapan` khusus untuk peralatan yang berkategori `'Tenda'` dan memiliki stok **lebih dari atau sama dengan 3**, lalu urutkan dari stok terbesar ke terkecil.
 
 **Hasil Akhir yang Diharapkan:**
 
@@ -121,13 +137,13 @@ Tampilkan kolom `kode_alat`, `nama_alat`, `kategori`, dan `stok` dari tabel `tb_
 | `ALT-01` | Tenda Dome Kapasitas 4 Orang | Tenda | 5 |
 | `ALT-03` | Tenda Ultralight 2 Orang | Tenda | 3 |
 
-### 4. Rekapitulasi Penyewaan Per Pelanggan (`GROUP BY`)
+### 4. Rekapitulasi Penyewaan Per Pelanggan
 
-Tampilkan rekapitulasi penyewaan dari tabel `tb_sewa` yang dikelompokkan berdasarkan `id_pelanggan` dan diurutkan berdasarkan `id_pelanggan` secara menaik (`ASC`), dengan daftar kolom:
+Tampilkan rekapitulasi penyewaan dari tabel `tb_sewa` yang dikelompokkan per pelanggan dan diurutkan berdasarkan kode pelanggan dari yang terkecil ke terbesar, dengan daftar kolom:
 * `id_pelanggan` : Kode pelanggan penyewa.
 * `jumlah_transaksi` : Banyaknya transaksi sewa milik pelanggan tersebut.
-* `total_unit_disewa` : Akumulasi `jumlah_unit` yang disewa pelanggan tersebut (`SUM`).
-* `akumulasi_biaya` : Total `total_biaya` yang dibayar pelanggan tersebut (`SUM`).
+* `total_unit_disewa` : Akumulasi `jumlah_unit` yang disewa pelanggan tersebut.
+* `akumulasi_biaya` : Total `total_biaya` yang dibayar pelanggan tersebut.
 
 **Hasil Akhir yang Diharapkan:**
 
